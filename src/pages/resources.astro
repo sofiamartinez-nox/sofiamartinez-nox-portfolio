@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { RESOURCES } from "../data/folders";
+import { RESOURCES, withBase } from "../data/folders";
 
 const spanish = RESOURCES.filter((r) => r.lang === "ES");
 const english = RESOURCES.filter((r) => r.lang === "EN");
@@ -15,7 +15,7 @@ const english = RESOURCES.filter((r) => r.lang === "EN");
                 <h2 id="res-es">ESPAÑOL</h2>
                 <div class="res-list">
                     {spanish.map((item) => (
-                        <a href={item.href} class="res-card">
+                        <a href={withBase(item.href)} class="res-card">
                             <h3>{item.title}</h3>
                             <p>{item.description}</p>
                         </a>
@@ -27,7 +27,7 @@ const english = RESOURCES.filter((r) => r.lang === "EN");
                 <h2 id="res-en">ENGLISH</h2>
                 <div class="res-list">
                     {english.map((item) => (
-                        <a href={item.href} class="res-card">
+                        <a href={withBase(item.href)} class="res-card">
                             <h3>{item.title}</h3>
                             <p>{item.description}</p>
                         </a>

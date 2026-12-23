@@ -1,7 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import FolderGrid from '../../../components/FolderGrid.astro';
-import { CATEGORIES, getCategory, getFolder } from '../../../data/folders';
+import { CATEGORIES, getCategory, getFolder, withBase } from '../../../data/folders';
 import { getProjectsInFolder } from '../../../data/projects';
 
 export function getStaticPaths() {
@@ -22,10 +22,10 @@ const projects = getProjectsInFolder(categorySlug, folderSlug);
 <Layout title={`${folder?.name ?? "Folder"} — Nox Studio`}>
     <section class="crumb-header">
         <div class="crumb-nav">
-            <a href="/" class="pill-btn">
+            <a href={withBase('/')} class="pill-btn">
                 Home
             </a>
-            <a href={`/categories/${categorySlug}`} class="pill-btn">
+            <a href={withBase(`/categories/${categorySlug}`)} class="pill-btn">
                 {category?.name}
             </a>
         </div>
@@ -35,7 +35,7 @@ const projects = getProjectsInFolder(categorySlug, folderSlug);
 
     <FolderGrid
         folders={projects.map((project) => ({
-            href: `/projects/${project.slug}`,
+            href: withBase(`/projects/${project.slug}`),
             name: project.title,
             subtitle: `${project.images.length} image(s)`,
             image: project.coverImage,

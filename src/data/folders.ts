@@ -90,3 +90,9 @@ export function getCategory(slug: string) {
 export function getFolder(categorySlug: string, folderSlug: string) {
   return getCategory(categorySlug)?.folders.find((f) => f.slug === folderSlug);
 }
+
+export function withBase(path: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${cleanPath}`;
+}

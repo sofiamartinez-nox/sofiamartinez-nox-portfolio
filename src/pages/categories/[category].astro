@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import FolderGrid from '../../components/FolderGrid.astro';
-import { CATEGORIES, getCategory, type CategoryEntry } from '../../data/folders';
+import { CATEGORIES, getCategory, withBase, type CategoryEntry } from '../../data/folders';
 
 export function getStaticPaths() {
   return CATEGORIES.map((category) => ({
@@ -24,10 +24,12 @@ const category = Astro.props.category ?? getCategory(Astro.params.category ?? ''
     <p>Select a folder</p>
   </section>
 
+<a href={withBase('/')} class="pill-btn">Back</a>
+
   {category && (
     <FolderGrid
       folders={category.folders.map((folder) => ({
-        href: `/categories/${category.slug}/${folder.slug}`,
+        href: withBase(`/categories/${category.slug}/${folder.slug}`),
         name: folder.name,
         image: folder.image,
         isPixelArt: folder.isPixelArt,

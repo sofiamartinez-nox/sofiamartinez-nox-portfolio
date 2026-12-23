@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import FolderGrid from "../components/FolderGrid.astro";
-import { CATEGORIES, COVER_IMAGE } from "../data/folders";
+import { CATEGORIES, withBase, COVER_IMAGE } from "../data/folders";
 ---
 
 <Layout title="Nox Studio — Portfolio">
@@ -15,7 +15,7 @@ import { CATEGORIES, COVER_IMAGE } from "../data/folders";
 
     <FolderGrid
         folders={CATEGORIES.map((c) => ({
-            href: `/categories/${c.slug}`,
+            href: withBase(`/categories/${c.slug}`),
             name: c.name,
             image: c.image,
             isPixelArt: c.isPixelArt,
