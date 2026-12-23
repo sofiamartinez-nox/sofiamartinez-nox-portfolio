@@ -1,0 +1,141 @@
+:root {
+  --color-bg: #FEF7EB;
+  --color-surface: #FFE2BF;
+  --color-accent: #FF932D;
+  --color-text: #3F2E49;
+  --nav-height: 4.5rem;
+  --font-display: 'Chelsea Market', cursivnpm run deve;
+  --font-body: 'Jost', system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  scroll-padding-top: var(--nav-height);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* Cream (#FEF7EB) & Orange (#FF932D) only — no third color on hover */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.52rem 1.05rem;
+  border: 1.75px solid var(--color-accent);
+  border-radius: 7px;
+  background-color: var(--color-bg);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.16s ease-in, background-color 0.16s ease-in, color 0.16s ease-in;
+}
+
+.pill-btn:hover,
+.pill-btn:focus-visible {
+  transform: rotate(5deg);
+  background-color: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.pill-btn.is-active,
+.pill-btn--solid {
+  background-color: var(--color-accent);
+  color: var(--color-bg);
+}
+
+/* Active buttons stay orange/cream on hover */
+.pill-btn.is-active:hover,
+.pill-btn.is-active:focus-visible,
+.pill-btn--solid:hover,
+.pill-btn--solid:focus-visible {
+  transform: rotate(5deg);
+  background-color: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-btn {
+    transition: none;
+  }
+
+  .pill-btn:hover,
+  .pill-btn:focus-visible,
+  .pill-btn.is-active:hover,
+  .pill-btn--solid:hover {
+    transform: none;
+  }
+}
+
+.image-card {
+    margin: 0;
+    background-color: transparent;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .image-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+
+  .image-card figcaption {
+    width: 100%;
+    padding: 0.7rem 0.5rem 0;
+    text-align: center;
+  }
+
+  .image-card--fit-height {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .image-card--fit-height img {
+    width: auto;
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+  }
+
+  .image-card--fit-height figcaption {
+    width: 100%;
+    text-align: center;
+  }

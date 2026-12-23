@@ -1,0 +1,55 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import FolderGrid from '../../components/FolderGrid.astro';
+import { CATEGORIES, getCategory, type CategoryEntry } from '../../data/folders';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: CategoryEntry;
+}
+
+const category = Astro.props.category ?? getCategory(Astro.params.category ?? '');
+---
+
+<Layout title={`${category?.name ?? 'Category'} — Nox Studio`}>
+  <section class="crumb-header">
+    <a href="/" class="pill-btn">Home</a>
+    <h1>{category?.name}</h1>
+    <p>Select a folder</p>
+  </section>
+
+  {category && (
+    <FolderGrid
+      folders={category.folders.map((folder) => ({
+        href: `/categories/${category.slug}/${folder.slug}`,
+        name: folder.name,
+        image: folder.image,
+        isPixelArt: folder.isPixelArt,
+      }))}
+    />
+  )}
+</Layout>
+
+<style>
+  .crumb-header {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2.25rem 1.5rem 0;
+  }
+
+  .crumb-header h1 {
+    margin: 1rem 0 0.25rem;
+    color: var(--color-accent);
+    text-transform: uppercase;
+  }
+
+  .crumb-header p {
+    margin: 0;
+  }
+</style>

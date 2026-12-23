@@ -1,0 +1,281 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { PROJECTS } from '../data/projects';
+
+const allImages = PROJECTS.flatMap((project) =>
+    project.images.map((img) => ({
+        ...img,
+        projectSlug: project.slug,
+        projectTitle: project.title,
+        pathLabel: `${project.categorySlug} / ${project.folderSlug} / ${project.title}`,
+    })),
+);
+
+const allTags = Array.from(
+    new Set([
+        ...PROJECTS.flatMap((p) => p.tags),
+        ...allImages.flatMap((img) => img.tags),
+    ]),
+).sort();
+---
+
+<Layout title="Filter — Nox Studio">
+    <section class="filter-page">
+        <h1>Filter by Tag</h1>
+
+        <div class="mode-bar" role="group" aria-label="Result type">
+            <button
+                type="button"
+                class="pill-btn is-active"
+                data-mode="projects"
+            >
+                Only Projects
+            </button>
+            <button type="button" class="pill-btn" data-mode="images">
+                Only Images
+            </button>
+        </div>
+
+        <div class="tag-bar" id="tag-bar">
+            {allTags.map((tag) => (
+                <button
+                    type="button"
+                    class="pill-btn"
+                    data-tag={tag}
+                    aria-pressed="false"
+                >
+                    {tag}
+                </button>
+            ))}
+        </div>
+
+        <p id="filter-status"></p>
+
+        <div class="results-grid" data-results="projects">
+            {PROJECTS.map((project) => (
+                <a
+                    href={`/projects/${project.slug}`}
+                    class:list={[
+                        "result-card",
+                        { "result-card--pixel": project.isPixelArt },
+                    ]}
+                    data-filter-item="projects"
+                    data-tags={project.tags.join(",")}
+                >
+                    <div class="result-card__frame">
+                        <img
+                            src={project.coverImage}
+                            alt={project.title}
+                            loading="lazy"
+                            class:list={[{ "pixel-art": project.isPixelArt }]}
+                        />
+                    </div>
+                    <h2>{project.title}</h2>
+                    <p>
+                        {project.categorySlug} / {project.folderSlug}
+                    </p>
+                </a>
+            ))}
+        </div>
+
+        <div class="results-grid" data-results="images" hidden>
+            {allImages.map((img) => (
+                <a
+                    href={`/projects/${img.projectSlug}`}
+                    class:list={[
+                        "result-card",
+                        { "result-card--pixel": img.isPixelArt },
+                    ]}
+                    data-filter-item="images"
+                    data-tags={img.tags.join(",")}
+                >
+                    <div class="result-card__frame">
+                        <img
+                            src={img.src}
+                            alt={img.alt}
+                            loading="lazy"
+                            class:list={[{ "pixel-art": img.isPixelArt }]}
+                        />
+                    </div>
+                    <h2>{img.caption ?? img.alt}</h2>
+                    <p>{img.pathLabel}</p>
+                </a>
+            ))}
+        </div>
+    </section>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const rawTags = params.get("tags") ?? params.get("q") ?? "";
+        let activeTags = rawTags
+            .split(",")
+            .map((t) => t.trim().toLowerCase())
+            .filter(Boolean);
+        let mode = params.get("mode") === "images" ? "images" : "projects";
+
+        const searchInput = document.getElementById(
+            "tag-search",
+        ) as HTMLInputElement | null;
+        const status = document.getElementById("filter-status");
+        const modeButtons = Array.from(
+            document.querySelectorAll<HTMLButtonElement>("[data-mode]"),
+        );
+        const tagButtons = Array.from(
+            document.querySelectorAll<HTMLButtonElement>("#tag-bar [data-tag]"),
+        );
+        const grids = Array.from(
+            document.querySelectorAll<HTMLElement>("[data-results]"),
+        );
+
+        const syncUrl = () => {
+            const url = new URL(window.location.href);
+            url.searchParams.delete("q");
+            url.searchParams.set("mode", mode);
+            if (activeTags.length > 0) {
+                url.searchParams.set("tags", activeTags.join(","));
+            } else {
+                url.searchParams.delete("tags");
+            }
+            window.history.replaceState({}, "", url.toString());
+            if (searchInput) searchInput.value = activeTags.join(", ");
+        };
+
+        const render = () => {
+            for (const grid of grids) {
+                const isCurrent = grid.dataset.results === mode;
+                grid.hidden = !isCurrent;
+            }
+
+            for (const btn of modeButtons) {
+                btn.classList.toggle("is-active", btn.dataset.mode === mode);
+            }
+
+            const activeGrid = document.querySelector<HTMLElement>(
+                `[data-results="${mode}"]`,
+            );
+            const cards = Array.from(
+                activeGrid?.querySelectorAll<HTMLElement>("[data-tags]") ?? [],
+            );
+            let visibleCount = 0;
+
+            for (const card of cards) {
+                const itemTags = (card.dataset.tags ?? "")
+                    .split(",")
+                    .map((t) => t.trim().toLowerCase());
+                const matches = activeTags.every((tag) =>
+                    itemTags.includes(tag),
+                );
+                card.style.display = matches ? "" : "none";
+                if (matches) visibleCount += 1;
+            }
+
+            if (status) {
+                const label = mode === "images" ? "image(s)" : "project(s)";
+                status.textContent =
+                    activeTags.length > 0
+                        ? `${visibleCount} ${label} matching: ${activeTags.join(", ")}`
+                        : `${visibleCount} ${label} total`;
+            }
+
+            for (const btn of tagButtons) {
+                const tag = (btn.dataset.tag ?? "").toLowerCase();
+                const selected = activeTags.includes(tag);
+                btn.classList.toggle("is-active", selected);
+                btn.setAttribute("aria-pressed", String(selected));
+            }
+        };
+
+        for (const btn of modeButtons) {
+            btn.addEventListener("click", () => {
+                mode = btn.dataset.mode === "images" ? "images" : "projects";
+                syncUrl();
+                render();
+            });
+        }
+
+        for (const btn of tagButtons) {
+            btn.addEventListener("click", () => {
+                const tag = (btn.dataset.tag ?? "").toLowerCase();
+                activeTags = activeTags.includes(tag)
+                    ? activeTags.filter((t) => t !== tag)
+                    : [...activeTags, tag];
+                syncUrl();
+                render();
+            });
+        }
+
+        if (searchInput && rawTags) searchInput.value = rawTags;
+        render();
+    </script>
+</Layout>
+
+<style>
+    .filter-page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 2.25rem 1.5rem 4rem;
+    }
+
+    .filter-page h1 {
+        margin: 0 0 1rem;
+        color: var(--color-accent);
+        text-transform: uppercase;
+    }
+
+    .mode-bar,
+    .tag-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        margin-bottom: 1rem;
+    }
+
+    .results-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem 1.5rem;
+        margin-top: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+        .results-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .results-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    .result-card__frame {
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        border-radius: 10px;
+        background-color: var(--color-surface);
+    }
+
+    .result-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.25s ease-out;
+    }
+
+    .result-card:not(.result-card--pixel):hover img {
+        transform: scale(1.06);
+    }
+
+    .result-card h2 {
+        margin: 0.7rem 0 0.2rem;
+        color: var(--color-accent);
+        font-size: 1rem;
+        text-transform: uppercase;
+    }
+
+    .result-card p {
+        margin: 0;
+        font-size: 0.9rem;
+    }
+</style>

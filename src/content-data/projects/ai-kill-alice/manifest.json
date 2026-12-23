@@ -1,0 +1,25 @@
+{
+  "slug": "ai-kill-alice",
+  "title": "AI Kill Alice",
+  "categorySlug": "illustration",
+  "folderSlug": "key-art",
+  "cover": "cover.png",
+  "date": "December 2026",
+  "summary": "Steam capsule illustration and custom logo kit.",
+  "software": ["Clip Studio Paint", "Adobe Photoshop"],
+  "images": [
+    {
+      "file": "01-capsule.png",
+      "alt": "Steam capsule key art composition.",
+      "caption": "Final capsule render",
+      "tags": ["steam", "capsule", "key-art", "final"]
+    },
+    {
+      "file": "02-logo-kit.png",
+      "alt": "Custom title logo variations.",
+      "caption": "Logo lockup sheet",
+      "tags": ["steam", "typography"],
+      "fitMaxHeight": true
+    }
+  ]
+}

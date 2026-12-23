@@ -1,0 +1,69 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import FolderGrid from '../../../components/FolderGrid.astro';
+import { CATEGORIES, getCategory, getFolder } from '../../../data/folders';
+import { getProjectsInFolder } from '../../../data/projects';
+
+export function getStaticPaths() {
+    return CATEGORIES.flatMap((category) =>
+        category.folders.map((folder) => ({
+            params: { category: category.slug, folder: folder.slug },
+        })),
+    );
+}
+
+const categorySlug = Astro.params.category ?? "";
+const folderSlug = Astro.params.folder ?? "";
+const category = getCategory(categorySlug);
+const folder = getFolder(categorySlug, folderSlug);
+const projects = getProjectsInFolder(categorySlug, folderSlug);
+---
+
+<Layout title={`${folder?.name ?? "Folder"} — Nox Studio`}>
+    <section class="crumb-header">
+        <div class="crumb-nav">
+            <a href="/" class="pill-btn">
+                Home
+            </a>
+            <a href={`/categories/${categorySlug}`} class="pill-btn">
+                {category?.name}
+            </a>
+        </div>
+        <h1>{folder?.name}</h1>
+        <p>Select a project to view its images</p>
+    </section>
+
+    <FolderGrid
+        folders={projects.map((project) => ({
+            href: `/projects/${project.slug}`,
+            name: project.title,
+            subtitle: `${project.images.length} image(s)`,
+            image: project.coverImage,
+            isPixelArt: project.isPixelArt,
+        }))}
+    />
+</Layout>
+
+<style>
+    .crumb-header {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 2.25rem 1.5rem 0;
+    }
+
+    .crumb-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+
+    .crumb-header h1 {
+        margin: 1rem 0 0.25rem;
+        color: var(--color-accent);
+        text-transform: uppercase;
+    }
+
+    .crumb-header p {
+        margin: 0;
+    }
+</style>

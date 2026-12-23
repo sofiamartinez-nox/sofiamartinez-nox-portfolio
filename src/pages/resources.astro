@@ -1,0 +1,94 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { RESOURCES } from "../data/folders";
+
+const spanish = RESOURCES.filter((r) => r.lang === "ES");
+const english = RESOURCES.filter((r) => r.lang === "EN");
+---
+
+<Layout title="Resources — Nox Studio">
+    <section class="resources-page">
+        <h1>Resources</h1>
+
+        <div class="resources-grid">
+            <section aria-labelledby="res-es">
+                <h2 id="res-es">ESPAÑOL</h2>
+                <div class="res-list">
+                    {spanish.map((item) => (
+                        <a href={item.href} class="res-card">
+                            <h3>{item.title}</h3>
+                            <p>{item.description}</p>
+                        </a>
+                    ))}
+                </div>
+            </section>
+
+            <section aria-labelledby="res-en">
+                <h2 id="res-en">ENGLISH</h2>
+                <div class="res-list">
+                    {english.map((item) => (
+                        <a href={item.href} class="res-card">
+                            <h3>{item.title}</h3>
+                            <p>{item.description}</p>
+                        </a>
+                    ))}
+                </div>
+            </section>
+        </div>
+    </section>
+</Layout>
+
+<style>
+    .resources-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2.25rem 1.5rem 4rem;
+    }
+
+    .resources-page > h1 {
+        margin: 0 0 1.75rem;
+        color: var(--color-accent);
+        text-transform: uppercase;
+    }
+
+    .resources-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    @media (min-width: 768px) {
+        .resources-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .resources-grid h2 {
+        margin: 0 0 1rem;
+        color: var(--color-accent);
+        text-transform: uppercase;
+    }
+
+    .res-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .res-card {
+        display: block;
+        padding: 1.1rem 1.25rem;
+        background-color: var(--color-surface);
+        border-radius: 10px;
+    }
+
+    .res-card h3 {
+        margin: 0 0 0.3rem;
+        color: var(--color-text);
+        font-size: 1rem;
+    }
+
+    .res-card p {
+        margin: 0;
+    }
+</style>

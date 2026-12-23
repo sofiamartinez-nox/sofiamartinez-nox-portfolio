@@ -1,0 +1,128 @@
+---
+export interface GridCardItem {
+    href: string;
+    name: string;
+    subtitle?: string;
+    image: string;
+    isPixelArt?: boolean;
+}
+
+interface Props {
+    folders: GridCardItem[];
+}
+
+const { folders } = Astro.props;
+---
+
+<section class="folder-section">
+    <div class="folder-grid">
+        {folders.map((item) => (
+            <a
+                href={item.href}
+                class:list={[
+                    "folder-card",
+                    { "folder-card--pixel": item.isPixelArt },
+                ]}
+            >
+                <div class="folder-card__frame">
+                    <img
+                        src={item.image}
+                        alt={item.name}
+                        loading="lazy"
+                        class:list={[
+                            "folder-card__image",
+                            { "pixel-art": item.isPixelArt },
+                        ]}
+                    />
+                </div>
+                <h2 class="folder-card__title">{item.name}</h2>
+                {item.subtitle && (
+                    <p class="folder-card__subtitle">{item.subtitle}</p>
+                )}
+            </a>
+        ))}
+    </div>
+</section>
+
+<style>
+    .folder-section {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 4rem;
+    }
+
+    .folder-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2.25rem 1.75rem;
+    }
+
+    @media (min-width: 640px) {
+        .folder-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (min-width: 960px) {
+        .folder-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (min-width: 1280px) {
+        .folder-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    .folder-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.7rem;
+    }
+
+    .folder-card__frame {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        border-radius: 10px;
+        background-color: var(--color-surface);
+    }
+
+    .folder-card__image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.25s ease-out;
+    }
+
+    .folder-card:not(.folder-card--pixel):hover .folder-card__image,
+    .folder-card:not(.folder-card--pixel):focus-visible .folder-card__image {
+        transform: scale(1.06);
+    }
+
+    .folder-card__title {
+        margin: 0;
+        color: var(--color-accent);
+        font-size: 1.05rem;
+        text-transform: uppercase;
+        text-align: center;
+    }
+
+    .folder-card__subtitle {
+        margin: 0;
+        font-size: 0.88rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .folder-card__image {
+            transition: none;
+        }
+
+        .folder-card:hover .folder-card__image,
+        .folder-card:focus-visible .folder-card__image {
+            transform: none;
+        }
+    }
+</style>

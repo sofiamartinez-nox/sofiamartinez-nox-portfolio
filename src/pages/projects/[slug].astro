@@ -1,0 +1,245 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { PROJECTS, type ProjectEntry } from '../../data/projects';
+
+export function getStaticPaths() {
+  return PROJECTS.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: ProjectEntry;
+}
+
+const { project } = Astro.props;
+---
+
+<Layout title={`${project.title} — Nox Studio`}>
+  <article class="project-layout">
+    <!-- Mobile-only top title -->
+    <header class="mobile-title">
+      <a href={`/categories/${project.categorySlug}/${project.folderSlug}`} class="pill-btn">
+        Back to folder
+      </a>
+      <h1 class="text-title">{project.title}</h1>
+    </header>
+
+    <!-- Left (~70%): Vertical gallery (images + captions only, NO tags) -->
+    <section class="gallery-pane" aria-label="Project gallery">
+      <div class="gallery-stack">
+          {project.images.map((img) => (
+                    <figure
+                      class:list={[
+                        'image-card',
+                        { 'image-card--fit-height': img.fitMaxHeight },
+                      ]}
+                    >
+                      <img
+                        src={img.src}
+                        alt={img.alt}
+                        loading="lazy"
+                        class:list={[{ 'pixel-art': img.isPixelArt }]}
+                      />
+                      {(img.caption || img.alt) && (
+                        <figcaption class="text-subtitle">{img.caption || img.alt}</figcaption>
+                      )}
+                    </figure>
+                  ))}
+      </div>
+    </section>
+
+    <!-- Right (~30%): Independently scrollable info column -->
+    <aside class="info-pane" aria-label="Project details">
+      <div class="info-inner">
+        <a
+          href={`/categories/${project.categorySlug}/${project.folderSlug}`}
+          class="pill-btn desktop-back"
+        >
+          Back to folder
+        </a>
+
+        <h1 class="text-title desktop-title">{project.title}</h1>
+
+        {project.date && <p class="text-subtitle info-date">{project.date}</p>}
+
+        {project.summary && <p class="text-body info-description">{project.summary}</p>}
+
+        {project.software.length > 0 && (
+          <p class="text-body info-software">
+            <strong>Software:</strong> {project.software.join(', ')}
+          </p>
+        )}
+
+        {project.tags.length > 0 && (
+          <div class="info-tags" aria-label="Project tags">
+            {project.tags.map((tag) => (
+              <a
+                href={`/filter?mode=projects&tags=${encodeURIComponent(tag)}`}
+                class="pill-btn text-subtitle tag-pill"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </aside>
+  </article>
+</Layout>
+
+<style>
+  /* Text scale tokens */
+  .text-title {
+    margin: 0;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+
+  .text-body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--color-text);
+  }
+
+  .text-subtitle {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.8rem; /* 80% of 1rem body */
+    line-height: 1.4;
+    opacity: 0.7;
+  }
+
+  /* Desktop split layout: 70% / 30% with independent scroll */
+  .project-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(260px, 3fr);
+    height: calc(100vh - var(--nav-height));
+    overflow: hidden;
+  }
+
+  .mobile-title {
+    display: none;
+  }
+
+  .gallery-pane {
+    height: 100%;
+    overflow-y: auto;
+    padding: 1.75rem 1.5rem 3rem;
+  }
+
+  .gallery-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .image-card {
+      margin: 0;
+      background-color: transparent;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .image-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    .image-card figcaption {
+      width: 100%;
+      padding: 0.7rem 0.5rem 0;
+      text-align: center;
+    }
+
+    .image-card--fit-height {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .image-card--fit-height img {
+      width: auto;
+      max-width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+    }
+
+    .image-card--fit-height figcaption {
+      width: 100%;
+      text-align: center;
+    }
+
+  .info-pane {
+    height: 100%;
+    overflow-y: auto;
+    border-left: 1.5px solid var(--color-surface);
+    background-color: var(--color-bg);
+    padding: 1.75rem 1.5rem 3rem;
+  }
+
+  .info-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
+  .info-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+  }
+
+  .tag-pill {
+    padding: 0.35rem 0.7rem;
+    text-transform: lowercase;
+  }
+
+  /* Mobile / narrow screens: Title -> Gallery -> Info */
+  @media (max-width: 860px) {
+    .project-layout {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      overflow: visible;
+    }
+
+    .mobile-title {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 1.5rem 1.25rem 0.5rem;
+    }
+
+    .desktop-back,
+    .desktop-title {
+      display: none;
+    }
+
+    .gallery-pane {
+      height: auto;
+      overflow-y: visible;
+      padding: 1rem 1.25rem 1.5rem;
+    }
+
+    .info-pane {
+      height: auto;
+      overflow-y: visible;
+      border-left: 0;
+      border-top: 1.5px solid var(--color-surface);
+      padding: 1.5rem 1.25rem 3rem;
+    }
+  }
+</style>
